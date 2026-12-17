@@ -1034,7 +1034,7 @@ document.addEventListener('click', e => {
 /* ---------- Barra superior con botón ACTUALIZAR (fija arriba) ---------- */
 UI.topbar = (el, o) => {
   el.innerHTML = `<div class="tb">
-    <div class="tbtitle"><span class="logo" aria-hidden="true">🌊</span><b>${U.esc(o.title)}</b></div>
+    <div class="tbtitle"><span class="logo" aria-hidden="true">🌊</span><b>${U.esc(o.title)}</b> <span class="muted small" style="font-size:.65rem">v17dic-19:15</span></div>
     <div class="tbright">
       <span id="status" class="status info" role="status"></span>
       <button id="btnUpd" class="btn primary" aria-label="Actualizar datos">↻ Actualizar</button>
