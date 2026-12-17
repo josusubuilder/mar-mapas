@@ -234,6 +234,7 @@ tr.dr{cursor:pointer}tr.dr:hover{background:var(--bg)}tr.dr.sel{outline:2px soli
 const MAR = { VER: '1.0', TZ: 'Europe/Madrid', UI: {}, hist: {}, official: {} };
 
 /* Rutas de ejemplo (puntos de paso en el mar). Se densifican solas cada ~60 millas. */
+MAR.MAIN = ['bcn-pmi', 'bcn-alc', 'bcn-ibz', 'bcn-mah', 'val-pmi', 'val-ibz', 'den-ibz', 'den-pmi', 'pmi-ibz', 'pmi-mah'];   /* las que salen arriba del listado, en este orden */
 MAR.ROUTES = [
   { id: 'bcn-pmi',  name: 'Barcelona → Palma',            pts: [[41.33,2.18],[40.4,2.45],[39.52,2.62]] },
   { id: 'bcn-ibz',  name: 'Barcelona → Ibiza',            pts: [[41.33,2.18],[40.2,1.9],[38.91,1.45]] },
@@ -242,10 +243,30 @@ MAR.ROUTES = [
   { id: 'val-ibz',  name: 'Valencia → Ibiza',             pts: [[39.44,-0.30],[39.2,0.6],[38.91,1.45]] },
   { id: 'den-ibz',  name: 'Dénia → Ibiza',                pts: [[38.83,0.13],[38.88,0.8],[38.91,1.45]] },
   { id: 'pmi-ibz',  name: 'Palma → Ibiza',                pts: [[39.52,2.62],[39.1,2.0],[38.91,1.45]] },
-  { id: 'pmi-mah',  name: 'Palma → Mahón (por el sur)',   pts: [[39.5,2.65],[39.3,3.0],[39.55,3.75],[39.88,4.30]] },
+  { id: 'pmi-mah',  name: 'Palma → Mahón (por el sur)',   pts: [[39.5,2.65],[39.15,3.1],[39.5,3.9],[39.88,4.30]] },
   { id: 'alc-ciu',  name: 'Alcúdia → Ciutadella',         pts: [[39.88,3.17],[40.0,3.5],[40.0,3.83]] },
   { id: 'pal-ciu',  name: 'Palamós → Ciutadella',         pts: [[41.82,3.25],[41.0,3.6],[40.05,3.80]] },
   { id: 'costa-b',  name: 'Costa Brava (Roses → Barcelona)', pts: [[42.23,3.3],[41.85,3.4],[41.5,3.0],[41.3,2.3]] },
+  { id: 'bcn-alc',  name: 'Barcelona → Alcúdia',          pts: [[41.33,2.18],[40.6,2.75],[39.88,3.17]] },
+  { id: 'bcn-ciu',  name: 'Barcelona → Ciutadella',       pts: [[41.33,2.18],[40.7,3.0],[40.05,3.80]] },
+  { id: 'tar-pmi',  name: 'Tarragona → Palma',            pts: [[41.08,1.25],[40.3,2.1],[39.52,2.62]] },
+  { id: 'val-mah',  name: 'Valencia → Mahón (por el sur)', pts: [[39.44,-0.30],[39.35,1.4],[39.15,2.5],[39.0,3.1],[39.4,4.0],[39.88,4.30]] },
+  { id: 'den-pmi',  name: 'Dénia → Palma',                pts: [[38.83,0.13],[39.1,1.3],[39.4,2.3],[39.5,2.65]] },
+  { id: 'ibz-for',  name: 'Ibiza → Formentera',           pts: [[38.90,1.43],[38.73,1.42]] },
+  { id: 'ali-ibz',  name: 'Alicante → Ibiza',             pts: [[38.33,-0.47],[38.6,0.7],[38.91,1.45]] },
+  { id: 'den-for',  name: 'Dénia → Formentera',           pts: [[38.83,0.13],[38.7,0.9],[38.73,1.42]] },
+  { id: 'mah-ciu',  name: 'Mahón → Ciutadella (por el norte)', pts: [[39.9,4.30],[40.12,4.0],[40.03,3.83]] },
+  { id: 'pmi-cab',  name: 'Palma → Cabrera',              pts: [[39.5,2.65],[39.25,2.78],[39.15,2.93]] },
+  { id: 'pmi-sol',  name: 'Palma → Sóller (por Dragonera)', pts: [[39.5,2.62],[39.45,2.3],[39.58,2.15],[39.8,2.45],[39.83,2.7]] },
+  { id: 'bcn-pal',  name: 'Barcelona → Palamós',          pts: [[41.33,2.18],[41.6,2.9],[41.82,3.25]] },
+  { id: 'bcn-mrs',  name: 'Barcelona → Marsella',         pts: [[41.33,2.18],[42.2,4.0],[43.0,5.0],[43.3,5.35]] },
+  { id: 'bcn-gen',  name: 'Barcelona → Génova',           pts: [[41.33,2.18],[42.2,4.0],[42.9,6.5],[43.55,8.0],[44.4,8.9]] },
+  { id: 'car-ora',  name: 'Cartagena → Orán',             pts: [[37.58,-0.98],[36.6,-0.9],[35.72,-0.65]] },
+  { id: 'ali-ora',  name: 'Alicante → Orán',              pts: [[38.33,-0.47],[37.0,-0.6],[35.72,-0.65]] },
+  { id: 'alm-nad',  name: 'Almería → Nador',              pts: [[36.8,-2.45],[36.0,-2.7],[35.3,-2.9]] },
+  { id: 'alm-gha',  name: 'Almería → Ghazaouet',          pts: [[36.8,-2.45],[36.0,-2.2],[35.1,-1.86]] },
+  { id: 'alg-tan',  name: 'Algeciras → Tánger Med',       pts: [[36.13,-5.43],[35.98,-5.5],[35.89,-5.5]] },
+  { id: 'tar-tan',  name: 'Tarifa → Tánger',              pts: [[36.0,-5.6],[35.9,-5.7],[35.79,-5.8]] },
   { id: 'alm-mel',  name: 'Almería → Melilla',            pts: [[36.8,-2.45],[36.2,-2.7],[35.3,-2.93]] },
   { id: 'alg-ceu',  name: 'Algeciras → Ceuta',            pts: [[36.1,-5.43],[35.95,-5.38],[35.89,-5.31]] }
 ];
@@ -1034,7 +1055,7 @@ document.addEventListener('click', e => {
 /* ---------- Barra superior con botón ACTUALIZAR (fija arriba) ---------- */
 UI.topbar = (el, o) => {
   el.innerHTML = `<div class="tb">
-    <div class="tbtitle"><span class="logo" aria-hidden="true">🌊</span><b>${U.esc(o.title)}</b> <span class="muted small" style="font-size:.65rem">v17dic-19:15</span></div>
+    <div class="tbtitle"><span class="logo" aria-hidden="true">🌊</span><b>${U.esc(o.title)}</b> <span class="muted small" style="font-size:.65rem">v3</span></div>
     <div class="tbright">
       <span id="status" class="status info" role="status"></span>
       <button id="btnUpd" class="btn primary" aria-label="Actualizar datos">↻ Actualizar</button>
@@ -1290,7 +1311,22 @@ T.arrive = (ts, dur) => {                       // llegada estimada = salida + d
 };
 T.hm = (h, m) => pad(h) + ':' + pad(m || 0);
 T.hx = x => (x.o || 0) * 24 + x.h;                // posición horaria con día (0-23 el primer día, 24-47 el siguiente)
-T.legName = (leg, routeName) => { const n = routeName || MAR.data.routeById(leg.routeId).name; return leg.rev ? n.split(' → ').reverse().join(' → ') : n; };
+/* Trayectos con sentido: cada ruta sale en los dos sentidos (A → B y B → A). Primero las principales; el buscador filtra sin acentos */
+T.norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+T.revName = n => { let m = n.match(/^([^()]+)\((.+) → (.+)\)$/); if (m) return `${m[1]}(${m[3]} → ${m[2]})`; m = n.match(/^(.+?) → (.+?)(\s*\(.*\))?$/); return m ? `${m[2]} → ${m[1]}${m[3] || ''}` : n; };
+T.routeList = () => {
+  const all = MAR.data.routes(), ord = id => { const i = MAR.MAIN.indexOf(id); return i < 0 ? 999 : i; };
+  const mk = (r, rev) => ({ key: r.id + '|' + (rev ? 1 : 0), name: rev ? T.revName(r.name) : r.name, main: ord(r.id) < 999, o: ord(r.id), rev });
+  const L = []; all.forEach(r => { L.push(mk(r, false)); L.push(mk(r, true)); });
+  return L;
+};
+T.routeOpts = (sel, q) => {
+  const L = T.routeList(), nq = T.norm(q).trim(), opt = e => `<option value="${e.key}" ${e.key === sel ? 'selected' : ''}>${U.esc(e.name)}</option>`;
+  if (nq) return L.filter(e => e.key === sel || nq.split(/\s+/).every(w => T.norm(e.name).includes(w))).map(opt).join('');
+  const main = L.filter(e => e.main).sort((x, y) => x.o - y.o || x.rev - y.rev), rest = L.filter(e => !e.main).sort((x, y) => x.name.localeCompare(y.name, 'es'));
+  return `<optgroup label="Principales">${main.map(opt).join('')}</optgroup><optgroup label="Más rutas (A–Z)">${rest.map(opt).join('')}</optgroup>`;
+};
+T.legName = (leg, routeName) => { const n = routeName || MAR.data.routeById(leg.routeId).name; return leg.rev ? T.revName(n) : n; };
 T.newLeg = o => Object.assign({ id: uid(), routeId: UI.prefs.route, rev: false, date: T.addDays(T.today(), 1), h0: 0, m0: 0, h1: 7, m1: 0, kn: '', date2: '', vessel: 'ferry', company: '', deps: '' }, o || {});
 
 /* ---------- datos de una ruta (descarga, o caché si no hay internet) ---------- */
@@ -1513,8 +1549,7 @@ T.planner = (el, st) => {
     const legCard = (L, i) => `<div class="card legedit" data-i="${i}">
     <div class="row wrap"><b>Tramo ${i + 1}</b><span class="grow"></span>${d.legs.length > 1 ? `<button class="btn small" data-act="del" aria-label="Quitar tramo">✕ Quitar</button>` : ''}</div>
     <div class="fgrid">
-      <label>Trayecto<select data-f="routeId">${routes.map(r => `<option value="${r.id}" ${r.id === L.routeId ? 'selected' : ''}>${U.esc(r.name)}</option>`).join('')}</select></label>
-      <label>Sentido<select data-f="rev"><option value="0" ${!L.rev ? 'selected' : ''}>Ida (como está escrito)</option><option value="1" ${L.rev ? 'selected' : ''}>Vuelta (al revés)</option></select></label>
+      <label class="wide">Trayecto (cada ruta sale en los dos sentidos)<input type="search" class="rsearch" placeholder="🔍 Buscar puerto o ruta (Alcúdia, Marsella…)" autocomplete="off"><select data-f="routeId">${T.routeOpts(L.routeId + '|' + (L.rev ? 1 : 0), '')}</select></label>
       <label>Día de salida<input type="date" data-f="date" value="${L.date}"></label>
       <label>Salir desde las<input type="time" data-f="t0" value="${T.hm(L.h0, L.m0)}"></label>
       <label>Hasta el día<input type="date" data-f="date2" min="${L.date}" value="${L.date2 && L.date2 > L.date ? L.date2 : L.date}"></label>
@@ -1537,7 +1572,7 @@ T.planner = (el, st) => {
     const i = +c.dataset.i, L = d.legs[i];
     c.querySelectorAll('[data-f]').forEach(f => f.onchange = () => {
       const k = f.dataset.f; let v = f.value;
-      if (k === 'rev') v = v === '1';
+      if (k === 'routeId') { const [rid, rv] = v.split('|'); L.routeId = rid; L.rev = rv === '1'; sync(); return; }
       if (k === 't0' || k === 't1') { const [hh, mm] = (v || '00:00').split(':').map(Number); const n = k === 't0' ? '0' : '1'; L['h' + n] = hh || 0; L['m' + n] = mm || 0; }
       else if (k === 'kn') L.kn = +v > 0 ? +v : '';
       else L[k] = v;
@@ -1547,6 +1582,13 @@ T.planner = (el, st) => {
       const same = !L.date2 || L.date2 <= L.date; if (same && L.h1 * 60 + (L.m1 || 0) < L.h0 * 60 + (L.m0 || 0)) { if (k === 't0') { L.h1 = L.h0; L.m1 = L.m0; } else { L.h0 = L.h1; L.m0 = L.m1; } }
       sync(); if (['t0', 't1', 'company', 'date', 'date2'].includes(k)) T.planner(el, st);
     });
+    const rs = c.querySelector('.rsearch'), rsel = c.querySelector('select[data-f=routeId]');
+    if (rs && rsel) rs.oninput = () => {
+      const q = rs.value, cur = rsel.value; rsel.innerHTML = T.routeOpts(cur, q);
+      const nq = T.norm(q).trim(); if (!nq) return;
+      const curName = (T.routeList().find(e => e.key === cur) || {}).name, fits = nq.split(/\s+/).every(w => T.norm(curName).includes(w));
+      if (!fits) { const ws = nq.split(/\s+/), inOrder = o => { let k = -1; return ws.every(w => { const j = T.norm(o.textContent).indexOf(w); if (j <= k) return false; k = j; return true; }); }; const first = [...rsel.options].find(inOrder) || [...rsel.options].find(o => o.value !== cur); if (first) { rsel.value = first.value; rsel.dispatchEvent(new Event('change')); } }
+    };
     const del = c.querySelector('[data-act=del]'); if (del) del.onclick = () => { d.legs.splice(i, 1); sync(); T.planner(el, st); };
   });
   U.$('#addLeg', el).onclick = () => { const l = d.legs[d.legs.length - 1]; d.legs.push(T.newLeg({ routeId: l.routeId, rev: l.rev, vessel: l.vessel, company: l.company, date: T.addDays(l.date, 1), h0: l.h0, m0: l.m0, h1: l.h1, m1: l.m1, kn: l.kn })); sync(); T.planner(el, st); };
