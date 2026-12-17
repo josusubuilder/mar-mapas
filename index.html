@@ -610,7 +610,7 @@ A.advise = (R, dayInfo, v, rev) => {
   const ref = (wins0[0] || wins1[0]) ? d.hours.find(x => x.h === (wins0[0] || wins1[0]).a && (d.all || !x.past)) : peor;
   if (ref && ref.ev.worst && ref.ev.worst.wvd != null) {
     const w = ref.ev.worst, a = A.rel(w.wvd, w.hdg), b = A.rel(w.wvd, (w.hdg + 180) % 360);
-    out.push({ k: 'info', t: 'Mar de ' + U.compass(w.wvd) + ' (' + U.f1(w.hs) + ' m, ' + U.f0(w.tp) + ' s): en la ' + (rev ? 'vuelta' : 'ida') + ' llega ' + a.t + '; en el sentido contrario llegaría ' + b.t + '.' });
+    out.push({ k: 'info', t: 'Mar de ' + U.compass(w.wvd) + ' (' + U.f1(w.hs) + ' m, ' + U.f0(w.tp) + ' s): en la ' + (rev ? 'vuelta' : 'ida') + ' llega ' + a.t + (a.t === b.t ? ', y en el sentido contrario también.' : '; en el sentido contrario llegaría ' + b.t + '.') });
   }
   /* Consejo según embarcación */
   const lv = d.best == null ? 2 : d.best;
@@ -1765,10 +1765,10 @@ T.pickMaps = (leg, durH) => {
   const set = T.frSets()[0]; if (!set) return { none: true };
   const d2 = leg.date2 && leg.date2 > leg.date ? leg.date2 : leg.date;
   const a = T.localMs(leg.date, leg.h0), b = T.localMs(d2, leg.h1) + (durH || 0) * 3600e3, all = T.frRows(set);
-  let sel = all.filter(x => x.t >= a - 3 * 3600e3 && x.t <= b + 3 * 3600e3);
+  let sel = all.filter(x => x.t >= a - 1.5 * 3600e3 && x.t <= b + 1.5 * 3600e3);
   const out = { set: set.id, run: set.run, items: [] };
   if (!sel.length) { out.why = a > all[all.length - 1].t ? 'out' : 'past'; return out; }
-  while (sel.length > 4) { const keep = [0, 1, 2, 3].map(i => sel[Math.round(i * (sel.length - 1) / 3)]); sel = keep; }
+  while (sel.length > 8) { const keep = [0, 1, 2, 3, 4, 5, 6, 7].map(i => sel[Math.round(i * (sel.length - 1) / 7)]); sel = keep; }
   out.items = sel.map(x => ({ t: x.t, lab: T.frLab(x.t, set.run), hs: x.hs, ws: x.ws }));
   return out;
 };
