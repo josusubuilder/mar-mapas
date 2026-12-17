@@ -1,0 +1,34 @@
+name: Mapas oficiales cada pocas horas
+on:
+  schedule:
+    - cron: '20 6,9,12,18,21 * * *'     # varias veces al día (hora UTC)
+  workflow_dispatch: {}                  # botón «Run workflow» para lanzarlo a mano
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - name: Preparar la página
+        run: |
+          mkdir -p site
+          cp index.html site/index.html
+          python tools/capturar_mapas.py site/mapas
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
