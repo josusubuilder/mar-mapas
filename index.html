@@ -1485,9 +1485,16 @@ T.share = async (trip, rev) => {
 };
 
 /* ============ pantalla «Viaje» (planificador) ============ */
-T.draft = () => { let d = U.store.get('mar.draft', null); if (!d || !d.legs || !d.legs.length) d = { name: '', legs: [T.newLeg()] }; return d; };
-T.saveDraft = d => U.store.set('mar.draft', d);
+/* el borrador solo se conserva 1 hora (por si se recarga a mitad); pasado ese tiempo, o tras guardar el viaje, se empieza en blanco */
+T.DRAFT_MS = 60 * 60 * 1000;
+T.draft = () => { let d = U.store.get('mar.draft', null); if (!d || !d.legs || !d.legs.length || !d.at || Date.now() - d.at > T.DRAFT_MS) d = { name: '', legs: [T.newLeg()] }; return d; };
+T.saveDraft = d => U.store.set('mar.draft', d ? Object.assign(d, { at: Date.now() }) : null);
 
+/* empieza un viaje nuevo: borra lo de la pantalla (los viajes guardados no se tocan) */
+T.clearDraft = (el, st) => {
+  if (!confirm('¿Empezar un viaje nuevo? Se borra lo que hay ahora en pantalla. Los viajes ya guardados no se tocan.')) return;
+  T.saveDraft(null); st.rev = null; T.planner(el, st); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 T.planner = (el, st) => {
   const d = T.draft(), routes = MAR.data.routes();
     const legCard = (L, i) => `<div class="card legedit" data-i="${i}">
@@ -1505,12 +1512,13 @@ T.planner = (el, st) => {
       ${T.company(L.company).nav ? `<label class="wide">Horas de salida de tu billete (separadas por comas)<input type="text" data-f="deps" inputmode="text" placeholder="Ej.: 22:15, 23:00" value="${U.esc(L.deps || '')}"></label>
       <div class="wide muted small">${T.company(L.company).url ? `<a href="${T.company(L.company).url}" target="_blank" rel="noopener">Ver horarios oficiales de ${T.company(L.company).n} ↗</a> · ` : ''}Copia la hora de tu billete o de su web: cambian por temporada y día de la semana, y esta página no puede leerlos sola.</div>` : ''}
     </div></div>`;
-  el.innerHTML = `<div class="card"><div class="row wrap"><b>Tu viaje</b> <button class="info" data-info="viaje" aria-label="Explicación">ⓘ</button></div>
+  el.innerHTML = `<div class="card"><div class="row wrap"><b>Tu viaje</b> <button class="info" data-info="viaje" aria-label="Explicación">ⓘ</button><span class="grow"></span><button class="btn small" id="newTrip">🧹 Nuevo viaje</button></div>
       <label class="fl">Nombre (opcional)<input type="text" id="tname" placeholder="Ej.: Barcelona–Palma, puente de diciembre" value="${U.esc(d.name || '')}"></label></div>
     ${d.legs.map(legCard).join('')}
     <div class="row wrap actions"><button class="btn" id="addLeg">＋ Añadir tramo</button><button class="btn" id="addBack">↩ Añadir vuelta</button><button class="btn primary" id="calc">Calcular</button></div>
     <div id="res"></div>`;
   const sync = () => T.saveDraft(d);
+  U.$('#newTrip', el).onclick = () => T.clearDraft(el, st);
   U.$('#tname', el).oninput = e => { d.name = e.target.value; sync(); };
   el.querySelectorAll('.legedit').forEach(c => {
     const i = +c.dataset.i, L = d.legs[i];
@@ -1539,18 +1547,19 @@ T.planner = (el, st) => {
 
 T.showResult = (out, d, rev, st) => {
   const trip = { name: d.name, comment: '', revs: [rev] };
-  out.innerHTML = `<div class="card topbar"><b>Consulta del ${T.fmtTsLong(rev.ts)}</b> <span class="muted small">(la fecha y hora quedan escritas en el resumen)</span><div class="row wrap actions"><button class="btn primary tb-save">💾 Guardar</button><button class="btn tb-pdf">📄 Resumen PDF</button><button class="btn tb-sh">📤 Compartir</button></div></div>
+  out.innerHTML = `<div class="card topbar"><b>Consulta del ${T.fmtTsLong(rev.ts)}</b> <span class="muted small">(la fecha y hora quedan escritas en el resumen)</span><div class="row wrap actions"><button class="btn primary tb-save">💾 Guardar</button><button class="btn tb-pdf">📄 Resumen PDF</button><button class="btn tb-sh">📤 Compartir</button><button class="btn tb-new">🧹 Nuevo viaje</button></div></div>
     ${rev.legs.map(L => T.legHTML(L, { edit: true, photos: T.legPhotos(d.legs, L) })).join('')}
     <div class="card"><label class="fl">Comentario (se guarda con el viaje)<textarea id="tcom" rows="2" placeholder="Ej.: salimos con la nevera, avisar al capitán…"></textarea></label>
       ${T.optsHTML()}<div class="row wrap actions"><button class="btn primary" id="saveT">💾 Guardar en mis viajes</button><button class="btn" id="pdfT">📄 Resumen PDF</button><button class="btn" id="shT">📤 Compartir</button></div></div>`;
   trip.legs = d.legs; T.wireOpts(out); T.wirePhotos(out, d.legs, () => T.saveDraft(d), () => T.showResult(out, d, rev, st));
   const com = () => { trip.comment = U.$('#tcom', out).value; };
   const doPdf = () => { com(); T.print(trip, rev); }, doSh = () => { com(); T.share(trip, rev); };
+  U.$('.tb-new', out).onclick = () => T.clearDraft(out.parentElement || out, st);
   U.$('#pdfT', out).onclick = doPdf; U.$('#shT', out).onclick = doSh; U.$('.tb-pdf', out).onclick = doPdf; U.$('.tb-sh', out).onclick = doSh;
   const doSave = () => {
     com(); const all = T.load();
     const t = { id: uid(), name: d.name || rev.legs.map(l => l.name).filter((v, i, a) => a.indexOf(v) === i).join(' · '), comment: trip.comment, created: Date.now(), legs: d.legs.map(l => Object.assign({}, l)), revs: [rev] };
-    all.unshift(t); T.persist(all); st.open = t.id; st.tab = 'mis'; st.rerender();
+    all.unshift(t); T.persist(all); T.saveDraft(null); st.rev = null; st.open = t.id; st.tab = 'mis'; st.rerender();
   };
   U.$('#saveT', out).onclick = doSave; U.$('.tb-save', out).onclick = doSave;
 };
