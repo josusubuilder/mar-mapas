@@ -194,6 +194,19 @@ input[type=text],textarea{min-height:44px;border-radius:12px;border:1.5px solid 
 
 input[type=date],input[type=time],input[type=number],select{font-variant-numeric:tabular-nums;line-height:1.2}
 input[type=number]{width:100%}
+#printarea .mapsheet .mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm 6mm;margin-top:3mm;width:calc(100% - 1.5mm);box-sizing:border-box}
+#printarea .mapsheet .mc{break-inside:avoid;min-width:0}
+#printarea .mapsheet .mc .mt{font-size:7.5pt;margin:0 0 1mm}
+#printarea .mapsheet .sec{grid-column:1/-1;font-size:8pt;font-weight:700;letter-spacing:.03em;border-bottom:1.5px solid #333;padding:1mm 0 .5mm;margin-top:1mm}
+#printarea .mapsheet .mc .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2mm}
+#printarea .mapsheet .mc figure{margin:0;min-width:0}
+#printarea .mapsheet .mc img,#printarea .mapsheet .mc svg{display:block;width:100%;height:auto;max-height:50mm;object-fit:contain;border:1px solid #ccc;border-radius:2px;background:#fff}
+#printarea .mapsheet .mc figcaption{font-size:6.5pt;font-weight:700;text-align:center;padding:.4mm 0;margin-bottom:.6mm;border-radius:2px;color:#fff}
+#printarea .mapsheet .mc .fo figcaption{background:#0a5aa6}
+#printarea .mapsheet .mc .fw figcaption{background:#1c7a4a}
+#printarea .mapsheet .mc .fo img,#printarea .mapsheet .mc .fo svg{border-color:#0a5aa6}
+#printarea .mapsheet .mc .fw img,#printarea .mapsheet .mc .fw svg{border-color:#1c7a4a}
+#printarea .mapsheet .mc .nomap{font-size:6.5pt;color:#777;padding:6mm 1mm;text-align:center;border:1px dashed #bbb}
 
 main{max-width:1100px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -1754,7 +1767,7 @@ T.localMs = (d, h) => {                                  // fecha local de Madri
   const off = t => { const p = new Intl.DateTimeFormat('en-US', { timeZone: MAR.TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(t)).reduce((a, x) => (a[x.type] = +x.value, a), {}); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - t; };
   return g - off(g - off(g));
 };
-T.frLab = (t, run) => new Date(t).toLocaleString('es-ES', { timeZone: MAR.TZ, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (run ? ' · +' + Math.round((t - T.runMs(run)) / 3600e3) + ' h' : '');
+T.frLab = (t, run) => new Date(t).toLocaleString('es-ES', { timeZone: MAR.TZ, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (' + String(new Date(t).getUTCHours()).padStart(2, '0') + ' UTC)' + (run ? ' · +' + Math.round((t - T.runMs(run)) / 3600e3) + ' h' : '');
 
 T.frBookmarklet = () => {
   const code = "(async()=>{try{const B=location.href.replace(/[^\\/]*$/,'');const o={kind:'puertos-frames',ts:Date.now(),lm:{},frames:{}};for(const [k,u] of [['hs','Mapas/Med/anhs.gif'],['ws','Mapas/Med/anws.gif']]){const r=await fetch(B+u,{cache:'reload'});o.lm[k]=r.headers.get('last-modified');const d=new ImageDecoder({data:await r.arrayBuffer(),type:'image/gif'});await d.tracks.ready;const n=d.tracks.selectedTrack.frameCount;o.frames[k]=[];for(let i=0;i<n;i++){const f=await d.decode({frameIndex:i});const c=document.createElement('canvas');c.width=f.image.displayWidth;c.height=f.image.displayHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(f.image,0,0);f.image.close();o.frames[k].push(c.toDataURL('image/jpeg',.78));}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='mapas_puertos_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();}catch(e){alert('No se pudo capturar: '+e.message+'. Abre antes la pagina de mapas del Mediterraneo de Puertos del Estado (boton Web oficial).')}})()";
@@ -2032,6 +2045,38 @@ T.mapSheets = (trip, rev, i, data) => {
     }
   }
   return out + T.mapSheetsOff(trip, rev, i, data);
+};
+
+/* ============ 92_mapsheet.js · hojas de mapas del PDF: todos juntos, 8 pares (16 imágenes) por hoja ============ */
+/* Primero los mapas oficiales de la franja y después los propios (Open-Meteo). Cada «par» = olas + viento de una hora. */
+T.PAIRS_PER_SHEET = 8;
+T.mapSheets = (trip, rev, i, data) => {
+  const L = rev.legs[i], items = [];
+  const off = (L.maps && L.maps.items) || [];
+  off.forEach(it => {
+    const a = it.hs && data[it.hs] ? `<img src="${data[it.hs]}" alt="Olas">` : '<div class="nomap">sin mapa</div>';
+    const b = it.ws && data[it.ws] ? `<img src="${data[it.ws]}" alt="Viento">` : '<div class="nomap">sin mapa</div>';
+    items.push({ lab: it.lab, tag: 'Oficial', a, b });
+  });
+  const g = L.gm;
+  if (g && g.times && g.times.length) {
+    const anyW = g.pts.some(p => p[4].some(v => v != null));
+    g.times.forEach((t, k) => items.push({ lab: T.frLab2(t), tag: 'Propio', a: anyW ? T.gmSVG(L, k, 'hs') : '<div class="nomap">sin oleaje</div>', b: T.gmSVG(L, k, 'ws') }));
+  }
+  if (!items.length) return '';
+  const n = Math.ceil(items.length / T.PAIRS_PER_SHEET);
+  let out = '';
+  for (let s = 0; s < n; s++) {
+    const part = items.slice(s * T.PAIRS_PER_SHEET, (s + 1) * T.PAIRS_PER_SHEET);
+    let last = '';
+    const cells = part.map(x => {
+      const sec = x.tag !== last ? `<div class="sec">${x.tag === 'Oficial' ? 'MAPAS OFICIALES · Puertos del Estado – AEMET' : 'MAPAS PROPIOS · calculados con Open-Meteo (orientativos)'}</div>` : ''; last = x.tag;
+      return sec + `<div class="mc"><div class="mt"><b>${U.esc(x.lab)}</b></div><div class="pp"><figure class="fo"><figcaption>OLAS · altura (m)</figcaption>${x.a}</figure><figure class="fw"><figcaption>VIENTO · velocidad</figcaption>${x.b}</figure></div></div>`;
+    }).join('');
+    const run = L.maps && L.maps.run ? `${L.maps.run.slice(0, 10)} ${L.maps.run.length > 10 ? L.maps.run.slice(11) : '00'} UTC` : '';
+    out += `<div class="psheet mapsheet"><div class="sheet"><h2>${U.esc(trip.name || 'Viaje')} · mapas de viento y olas</h2><p><b>Tramo ${i + 1} de ${rev.legs.length}: ${U.esc(L.name)}</b> · ${U.dayLong(L.date)}${n > 1 ? ' · hoja ' + (s + 1) + ' de ' + n : ''}<br><span class="muted">En cada hora: a la izquierda el mapa de OLAS y a la derecha el de VIENTO${run ? '. Oficiales: pasada ' + run : ''}; cada mapa oficial lleva su hora escrita. Propios: calculados el ${T.fmtTsLong(rev.ts)}; las flechas van hacia donde se mueven el viento y las olas y la línea negra es la ruta</span></p><div class="mg">${cells}</div></div></div>`;
+  }
+  return out;
 };
 
 (() => {
