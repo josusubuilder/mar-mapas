@@ -26,7 +26,7 @@ jobs:
       - name: Preparar la página
         run: |
           mkdir -p site
-          cp index.html site/index.html
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png site/
           python tools/capturar_mapas.py site/mapas
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
