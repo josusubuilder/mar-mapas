@@ -189,7 +189,7 @@ input[type=text],textarea{min-height:44px;border-radius:12px;border:1.5px solid 
 .gmsvg{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
 #printarea .gmsvg{max-height:100mm}
 .verdict.unk{border-color:var(--ink2);border-style:dashed}.verdict.unk .vi{background:var(--ink2)}
-.topbar{position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.topbar{position:static}
 @media print{.topbar{display:none}}
 
 input[type=date],input[type=time],input[type=number],select{font-variant-numeric:tabular-nums;line-height:1.2}
@@ -197,7 +197,7 @@ input[type=number]{width:100%}
 #printarea .mapsheet .mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm 6mm;margin-top:3mm;width:calc(100% - 1.5mm);box-sizing:border-box}
 #printarea .mapsheet .mc{break-inside:avoid;min-width:0}
 #printarea .mapsheet .mc .mt{font-size:7.5pt;margin:0 0 1mm}
-#printarea .mapsheet .sec{grid-column:1/-1;font-size:8pt;font-weight:700;letter-spacing:.03em;border-bottom:1.5px solid #333;padding:1mm 0 .5mm;margin-top:1mm}
+#printarea .mapsheet .sec{grid-column:1/-1;break-after:avoid;page-break-after:avoid;font-size:8pt;font-weight:700;letter-spacing:.03em;border-bottom:1.5px solid #333;padding:1mm 0 .5mm;margin-top:1mm}
 #printarea .mapsheet .mc .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2mm}
 #printarea .mapsheet .mc figure{margin:0;min-width:0}
 #printarea .mapsheet .mc img,#printarea .mapsheet .mc svg{display:block;width:100%;height:auto;max-height:50mm;object-fit:contain;border:1px solid #ccc;border-radius:2px;background:#fff}
@@ -988,7 +988,7 @@ MAR.dayTicks = (R, a, b) => { const t = []; for (let i = a; i <= b; i++) if (R.t
 
 /* ============ 70_ui.js · piezas comunes de interfaz ============ */
 const UI = MAR.UI;
-UI.prefs = Object.assign({ route: 'bcn-pmi', vessel: 'motor', rev: false }, U.store.get('mar.prefs', {}));
+UI.prefs = Object.assign({ route: 'bcn-pmi', vessel: 'ferry', rev: false }, U.store.get('mar.prefs', {}));
 UI.savePrefs = () => U.store.set('mar.prefs', UI.prefs);
 UI.vessel = () => MAR.VESSELS[UI.prefs.vessel] || MAR.VESSELS.motor;
 UI.route = () => MAR.data.routeById(UI.prefs.route);
@@ -1291,7 +1291,7 @@ T.arrive = (ts, dur) => {                       // llegada estimada = salida + d
 T.hm = (h, m) => pad(h) + ':' + pad(m || 0);
 T.hx = x => (x.o || 0) * 24 + x.h;                // posición horaria con día (0-23 el primer día, 24-47 el siguiente)
 T.legName = (leg, routeName) => { const n = routeName || MAR.data.routeById(leg.routeId).name; return leg.rev ? n.split(' → ').reverse().join(' → ') : n; };
-T.newLeg = o => Object.assign({ id: uid(), routeId: UI.prefs.route, rev: false, date: T.addDays(T.today(), 1), h0: 0, m0: 0, h1: 7, m1: 0, kn: '', date2: '', vessel: UI.prefs.vessel, company: '', deps: '' }, o || {});
+T.newLeg = o => Object.assign({ id: uid(), routeId: UI.prefs.route, rev: false, date: T.addDays(T.today(), 1), h0: 0, m0: 0, h1: 7, m1: 0, kn: '', date2: '', vessel: 'ferry', company: '', deps: '' }, o || {});
 
 /* ---------- datos de una ruta (descarga, o caché si no hay internet) ---------- */
 T.mem = {};
@@ -2047,9 +2047,9 @@ T.mapSheets = (trip, rev, i, data) => {
   return out + T.mapSheetsOff(trip, rev, i, data);
 };
 
-/* ============ 92_mapsheet.js · hojas de mapas del PDF: todos juntos, 8 pares (16 imágenes) por hoja ============ */
+/* ============ 92_mapsheet.js · hojas de mapas del PDF: todos juntos, todos los pares seguidos en una sola hoja que fluye por páginas ============ */
 /* Primero los mapas oficiales de la franja y después los propios (Open-Meteo). Cada «par» = olas + viento de una hora. */
-T.PAIRS_PER_SHEET = 8;
+T.PAIRS_PER_SHEET = 24;
 T.mapSheets = (trip, rev, i, data) => {
   const L = rev.legs[i], items = [];
   const off = (L.maps && L.maps.items) || [];
